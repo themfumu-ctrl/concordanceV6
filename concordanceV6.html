@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cooper Pharma - Concordance & Validation</title>
+    <style>
+        :root { --blue: #1e3a8a; --cyan: #22d3ee; --red: #ef4444; --green: #10b981; --bg: #f1f5f9; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, system-ui, sans-serif; }
+        body { background: var(--bg); color: #1e293b; padding-bottom: 30px; }
+        
+        /* Login */
+        #login-page { display: flex; align-items: center; justify-content: center; height: 100vh; background: var(--blue); }
+        .login-card { background: white; padding: 30px; border-radius: 15px; width: 90%; max-width: 380px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+
+        /* Header */
+        .header { background: var(--blue); color: white; padding: 15px; position: sticky; top: 0; z-index: 100; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2); display: flex; justify-content: space-between; align-items: center; }
+        .container { padding: 10px; max-width: 600px; margin: auto; display: none; }
+        
+        /* Cartes */
+        .card { background: white; border-radius: 12px; padding: 15px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+        h2 { font-size: 11px; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; font-weight: 800; }
+        
+        /* Formulaire */
+        .form-group { margin-bottom: 8px; }
+        label { display: block; font-size: 9px; font-weight: 700; color: #64748b; margin-bottom: 3px; }
+        input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; background: #fafafa; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+        
+        /* Résultats */
+        .res-zone { background: #f0f9ff; border: 1px solid #bae6fd; padding: 10px; border-radius: 8px; margin-top: 5px; }
+        .res-line { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px; }
+        .res-line b { color: var(--blue); font-size: 14px; }
+        
+        .status-badge { text-align: center; padding: 12px; border-radius: 10px; font-weight: 900; margin-top: 10px; font-size: 15px; border: 2px solid transparent; }
+        .conforme { background: #dcfce7; color: var(--green); border-color: var(--green); }
+        .non-conforme { background: #fee2e2; color: var(--red); border-color: var(--red); }
+        
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 14px; text-transform: uppercase; }
+        .btn-save { background: var(--blue); color: white; margin-top: 15px; }
+        
+        /* Admin */
+        .admin-only { display: none; margin-top: 20px; border-top: 2px dashed #cbd5e1; padding-top: 15px; }
+        .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; background: white; font-size: 10px; }
+        th, td { padding: 8px; border: 1px solid #eee; text-align: left; }
+        .btn-print { background: var(--cyan); color: white; border: none; padding: 5px; border-radius: 4px; cursor: pointer; }
+        .btn-sign { background: var(--green); color: white; border: none; padding: 5px; border-radius: 4px; font-size: 9px; cursor: pointer; }
+
+        @media print { .no-print { display: none !important; } #print-zone { display: block !important; } }
+    </style>
+</head>
+<body>
+
+<div id="login-page">
+    <div class="login-card">
+        <h1 style="color:var(--blue); margin-bottom: 20px; font-size: 24px;">COOPER LOGIN</h1>
+        <input type="text" id="user-login" placeholder="Identifiant">
+        <input type="password" id="user-pass" placeholder="Mot de passe">
+        <button class="btn btn-save" onclick="handleLogin()">Connexion</button>
+        <p id="login-error" style="color:red; font-size:11px; margin-top:10px; display:none;">Identifiants incorrects</p>
+    </div>
+</div>
+
+<div class="header no-print" id="main-header" style="display:none;">
+    <div style="font-weight:900;">COOPER <span id="user-tag" style="color:var(--cyan)"></span></div>
+    <button onclick="location.reload()" style="background:none; border:1px solid white; color:white; padding:5px; border-radius:5px; cursor:pointer; font-size:10px;">Déconnexion</button>
+</div>
+
+<div class="container no-print" id="app-content">
+    
+    <div class="card">
+        <h2>📦 Identification & Paramètres</h2>
+        <div class="grid-2">
+            <div class="form-group"><label>Produit</label><input type="text" id="p-name" placeholder="Ex: Brufen"></div>
+            <div class="form-group"><label>N° Lot</label><input type="text" id="p-lot" placeholder="Ex: 260377"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Taille Lot (L) [B]</label><input type="number" id="val-B" oninput="calc()"></div>
+            <div class="form-group"><label>Vol. Flacon (ml) [C]</label><input type="number" id="val-C" oninput="calc()"></div>
+        </div>
+        <div class="res-zone"><div class="res-line"><span>Quantité Théorique [D] :</span> <b id="res-D">0</b></div></div>
+    </div>
+
+    <div class="card">
+        <h2>🏷️ Total Obtenu (Conformé)</h2>
+        <div class="grid-4">
+            <div class="form-group"><label>MVE (A1)</label><input type="number" id="val-A1" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>MEG (A2)</label><input type="number" id="val-A2" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>MCM (A3)</label><input type="number" id="val-A3" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>MEX (A4)</label><input type="number" id="val-A4" value="0" oninput="calc()"></div>
+        </div>
+        <div class="res-zone"><div class="res-line"><span>Total Obtenu [A] :</span> <b id="res-A">0</b></div></div>
+    </div>
+
+    <div class="card">
+        <h2>🧪 Prélèvements</h2>
+        <div class="grid-4">
+            <div class="form-group"><label>Labo (1)</label><input type="number" id="val-1" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>CQ (2)</label><input type="number" id="val-2" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>Div. (3)</label><input type="number" id="val-3" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>Aut. (4)</label><input type="number" id="val-4" value="0" oninput="calc()"></div>
+        </div>
+        <div class="res-zone">
+            <div class="res-line"><span>Bilan [E] (A+Prél) :</span> <b id="res-E">0</b></div>
+            <div class="res-line" style="margin-top:5px; border-top:1px dashed #ccc;"><span>RENDEMENT [F] :</span> <b id="res-F">0 %</b></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🗑️ Déchets / Écarts</h2>
+        <div class="grid-2">
+            <div class="form-group"><label>(5) Prél. Cours</label><input type="number" id="val-5" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>(6) Remplissage</label><input type="number" id="val-6" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>(7) Mirage</label><input type="number" id="val-7" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>(8) Étiquetage</label><input type="number" id="val-8" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>(9) Mise Étuis</label><input type="number" id="val-9" value="0" oninput="calc()"></div>
+            <div class="form-group"><label>(10) Divers</label><input type="number" id="val-10" value="0" oninput="calc()"></div>
+        </div>
+        <div class="res-zone"><div class="res-line"><span>Écart Déchets [G] :</span> <b id="res-G">0 %</b></div></div>
+    </div>
+
+    <div class="card">
+        <div class="res-line" style="font-size:16px; font-weight:900;"><span>CONCORDANCE [H] :</span> <b id="res-H">0 %</b></div>
+        <div id="status-badge" class="status-badge">ATTENTE DONNÉES</div>
+        
+        <input type="text" id="op-name" placeholder="VOTRE NOM (Contremaître)" style="margin-top:15px; border:2px solid var(--cyan);">
+        <button class="btn btn-save" onclick="saveToArchive()">💾 ENREGISTRER & TRANSMETTRE</button>
+    </div>
+
+    <div class="admin-only" id="admin-section">
+        <div class="card">
+            <h2>📚 Historique & Validation Pharmacien</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Lot</th><th>F%</th><th>H%</th><th>Saisi par</th><th>Validation</th></tr></thead>
+                    <tbody id="archive-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="print-zone" style="display:none; background:white; padding:40px; color:black;">
+    <h1 style="text-align:center; text-decoration:underline; font-size: 20px;">FEUILLE DE CONCORDANCE DE CONDITIONNEMENT</h1>
+    <br><br>
+    <table border="1" style="width:100%; border-collapse:collapse; padding:10px;">
+        <tr><td><b>PRODUIT :</b> <span id="pr-name"></span></td><td><b>LOT :</b> <span id="pr-lot"></span></td></tr>
+        <tr><td><b>Saisi par :</b> <span id="pr-op"></span></td><td><b>Date :</b> <span id="pr-date"></span></td></tr>
+    </table>
+    <br>
+    <table border="1" style="width:100%; border-collapse:collapse; text-align:center;">
+        <tr style="background:#f2f2f2;"><th>PARAMÈTRE</th><th>VALEUR</th></tr>
+        <tr><td>Quantité Théorique (D)</td><td id="pr-D"></td></tr>
+        <tr style="font-weight:bold;"><td>RENDEMENT (F)</td><td id="pr-F"></td></tr>
+        <tr style="font-weight:bold; background:#eee;"><td>CONCORDANCE (H)</td><td id="pr-H"></td></tr>
+    </table>
+    <br>
+    <div id="pr-status" style="text-align:center; padding:15px; border:2px solid black; font-weight:bold;"></div>
+    <br><br>
+    <p>Validé par le Pharmacien : <span id="pr-sign" style="font-weight: bold;"></span></p>
+</div>
+
+<script>
+    let archives = JSON.parse(localStorage.getItem('cooper_pharma_db_vFinal')) || [];
+    let currentUser = null;
+
+    function handleLogin() {
+        const u = document.getElementById('user-login').value;
+        const p = document.getElementById('user-pass').value;
+        if(u==='admin' && p==='admin123') currentUser = {u:'Pharmacien', role:'admin'};
+        else if(u==='Contremaitre' && p==='1234567890') currentUser = {u:'Équipe FL1', role:'contremaitre'};
+        
+        if(currentUser) {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('main-header').style.display = 'flex';
+            document.getElementById('app-content').style.display = 'block';
+            document.getElementById('user-tag').textContent = "| " + currentUser.u;
+            if(currentUser.role==='admin') {
+                document.getElementById('admin-section').style.display = 'block';
+                renderTable();
+            }
+        } else { document.getElementById('login-error').style.display = 'block'; }
+    }
+
+    function calc() {
+        const B = parseFloat(document.getElementById('val-B').value) || 0;
+        const C = parseFloat(document.getElementById('val-C').value) || 0;
+        const D = C > 0 ? (B * 1000) / C : 0;
+        document.getElementById('res-D').textContent = Math.round(D);
+
+        const A = ['A1','A2','A3','A4'].reduce((sum, id)=> sum + (parseFloat(document.getElementById('val-'+id).value)||0), 0);
+        document.getElementById('res-A').textContent = A;
+
+        const prel = ['1','2','3','4'].reduce((sum, id)=> sum + (parseFloat(document.getElementById('val-'+id).value)||0), 0);
+        const E = A + prel;
+        document.getElementById('res-E').textContent = E;
+
+        const F = D > 0 ? (E / D) * 100 : 0;
+        document.getElementById('res-F').textContent = F.toFixed(2) + " %";
+
+        const dech = ['5','6','7','8','9','10'].reduce((sum, id)=> sum + (parseFloat(document.getElementById('val-'+id).value)||0), 0);
+        const G = D > 0 ? (dech / D) * 100 : 0;
+        document.getElementById('res-G').textContent = G.toFixed(2) + " %";
+
+        const H = F + G;
+        document.getElementById('res-H').textContent = H.toFixed(2) + " %";
+
+        const badge = document.getElementById('status-badge');
+        const isOk = (F >= 95 && F <= 105) && (H >= 95 && H <= 105);
+        if (D === 0) { badge.textContent = "ATTENTE DONNÉES"; badge.className = "status-badge"; }
+        else { badge.textContent = isOk ? "✅ CONFORME" : "❌ NON CONFORME"; badge.className = "status-badge " + (isOk ? "conforme" : "non-conforme"); }
+
+        return { D, E, F, G, H, isOk, B, C };
+    }
+
+    function saveToArchive() {
+        const name = document.getElementById('p-name').value;
+        const lot = document.getElementById('p-lot').value;
+        const op = document.getElementById('op-name').value;
+        if(!name || !lot || !op) return alert("Nom Produit, N° Lot et Votre Nom requis !");
+        
+        const data = calc();
+        archives.push({ id: Date.now(), name, lot, op, ...data, signed: null, date: new Date().toLocaleDateString() });
+        localStorage.setItem('cooper_pharma_db_vFinal', JSON.stringify(archives));
+        alert("Lot enregistré.");
+        if(currentUser.role==='admin') renderTable();
+    }
+
+    function signLot(id) {
+        const idx = archives.findIndex(x => x.id === id);
+        archives[idx].signed = "Validé par Pharmacien le " + new Date().toLocaleDateString();
+        localStorage.setItem('cooper_pharma_db_vFinal', JSON.stringify(archives));
+        renderTable();
+    }
+
+    function renderTable() {
+        const body = document.getElementById('archive-body');
+        body.innerHTML = archives.slice().reverse().map(l => `
+            <tr>
+                <td><b>${l.lot}</b></td>
+                <td>${l.F.toFixed(1)}%</td>
+                <td>${l.H.toFixed(1)}%</td>
+                <td>${l.op}</td>
+                <td>
+                    ${l.signed ? `<span style="color:green">✅</span>` : `<button class="btn-sign" onclick="signLot(${l.id})">Signer</button>`}
+                    <button class="btn-print" onclick="printLot(${l.id})">🖨️</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function printLot(id) {
+        const l = archives.find(x => x.id === id);
+        document.getElementById('pr-name').textContent = l.name;
+        document.getElementById('pr-lot').textContent = l.lot;
+        document.getElementById('pr-op').textContent = l.op;
+        document.getElementById('pr-date').textContent = l.date;
+        document.getElementById('pr-D').textContent = Math.round(l.D);
+        document.getElementById('pr-F').textContent = l.F.toFixed(2) + " %";
+        document.getElementById('pr-H').textContent = l.H.toFixed(2) + " %";
+        document.getElementById('pr-status').textContent = l.isOk ? "CONFORME" : "NON CONFORME";
+        document.getElementById('pr-sign').textContent = l.signed || "NON SIGNÉ";
+        window.print();
+    }
+</script>
+</body>
+</html>
